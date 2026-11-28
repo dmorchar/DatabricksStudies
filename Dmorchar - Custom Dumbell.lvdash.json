@@ -1,0 +1,127 @@
+{
+  "datasets": [
+    {
+      "name": "1e19809a",
+      "displayName": "dumbbell_summary",
+      "queryLines": [
+        "SELECT\r\n",
+        "  region,\r\n",
+        "  actual,\r\n",
+        "  target,\r\n",
+        "  actual - target AS gap,\r\n",
+        "  CASE WHEN actual >= target THEN 'At or above target' ELSE 'Below target' END AS status\r\n",
+        "FROM VALUES\r\n",
+        "  ('West',      92000, 70000),\r\n",
+        "  ('Southeast', 73000, 81000),\r\n",
+        "  ('Midwest',   68000, 64000),\r\n",
+        "  ('Northeast', 60000, 66000),\r\n",
+        "  ('Pacific',   38000, 75000),\r\n",
+        "  ('Southwest', 47000, 52000),\r\n",
+        "  ('Mountain',  51000, 48000),\r\n",
+        "  ('Atlantic',  81000, 64000),\r\n",
+        "  ('Central',   45000, 72000)\r\n",
+        "  AS t(region, actual, target);"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "a8a409f9",
+      "displayName": "Dumbell Chart",
+      "layout": [
+        {
+          "widget": {
+            "name": "regional-sales-performance-vs-target",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1e19809a",
+                  "fields": [
+                    {
+                      "name": "actual",
+                      "expression": "`actual`"
+                    },
+                    {
+                      "name": "gap",
+                      "expression": "`gap`"
+                    },
+                    {
+                      "name": "target",
+                      "expression": "`target`"
+                    },
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": {
+                  "value": "Regional Sales Performance vs. Target",
+                  "fields": []
+                },
+                "description": {
+                  "value": "Compare actual sales to targets across regions. Quickly identify which regions are exceeding expectations, where performance is falling short, and the size of each gap.",
+                  "fields": []
+                }
+              },
+              "version": 1,
+              "jsonSpec": {
+                "type": "vega-lite",
+                "spec": "{\"$schema\":\"https://vega.github.io/schema/vega-lite/v6.json\",\"config\":{\"autosize\":{\"contains\":\"padding\",\"type\":\"fit\"},\"legend\":{\"labelFontSize\":13},\"view\":{\"stroke\":null}},\"data\":{\"name\":\"databricks_query\"},\"encoding\":{\"y\":{\"axis\":{\"labelFontSize\":13,\"title\":null},\"field\":\"region\",\"sort\":{\"field\":\"gap\",\"order\":\"descending\",\"op\":\"min\"},\"type\":\"nominal\"}},\"height\":\"container\",\"layer\":[{\"encoding\":{\"color\":{\"field\":\"status\",\"legend\":{\"orient\":\"top\",\"title\":null},\"scale\":{\"domain\":[\"At or above target\",\"Below target\"],\"range\":[\"#00A972\",\"#FF5F46\"]},\"type\":\"nominal\"},\"tooltip\":[{\"field\":\"region\",\"title\":\"Region\",\"type\":\"nominal\"},{\"field\":\"actual\",\"format\":\"$,.0f\",\"title\":\"Actual\",\"type\":\"quantitative\"},{\"field\":\"target\",\"format\":\"$,.0f\",\"title\":\"Target\",\"type\":\"quantitative\"},{\"field\":\"gap\",\"format\":\"+$,.0f\",\"title\":\"Gap\",\"type\":\"quantitative\"},{\"field\":\"status\",\"title\":\"Status\",\"type\":\"nominal\"}],\"x\":{\"axis\":{\"format\":\",d\",\"grid\":false,\"labelFontSize\":13,\"title\":\"Sales ($)\",\"titleFontSize\":14},\"field\":\"target\",\"type\":\"quantitative\"},\"x2\":{\"field\":\"actual\"}},\"mark\":{\"size\":14,\"type\":\"rule\"}},{\"encoding\":{\"fill\":{\"field\":\"Measure\",\"legend\":{\"orient\":\"top\",\"title\":null},\"scale\":{\"domain\":[\"Actual\",\"Target\"],\"range\":[\"#1B5162\",\"#FFFFFF\"]},\"type\":\"nominal\"},\"stroke\":{\"field\":\"Measure\",\"legend\":{\"orient\":\"top\",\"title\":null},\"scale\":{\"domain\":[\"Actual\",\"Target\"],\"range\":[\"#1B5162\",\"#90A5B1\"]},\"type\":\"nominal\"},\"tooltip\":[{\"field\":\"region\",\"title\":\"Region\",\"type\":\"nominal\"},{\"field\":\"actual\",\"format\":\"$,.0f\",\"title\":\"Actual\",\"type\":\"quantitative\"},{\"field\":\"target\",\"format\":\"$,.0f\",\"title\":\"Target\",\"type\":\"quantitative\"},{\"field\":\"gap\",\"format\":\"+$,.0f\",\"title\":\"Gap\",\"type\":\"quantitative\"},{\"field\":\"status\",\"title\":\"Status\",\"type\":\"nominal\"}],\"x\":{\"field\":\"value\",\"type\":\"quantitative\"}},\"mark\":{\"opacity\":1,\"size\":260,\"strokeWidth\":3,\"type\":\"point\"},\"transform\":[{\"as\":[\"metric\",\"value\"],\"fold\":[\"target\",\"actual\"]},{\"as\":\"Measure\",\"calculate\":\"datum.metric === 'actual' ? 'Actual' : 'Target'\"}]},{\"encoding\":{\"color\":{\"field\":\"status\",\"legend\":null,\"scale\":{\"domain\":[\"At or above target\",\"Below target\"],\"range\":[\"#00A972\",\"#FF5F46\"]},\"type\":\"nominal\"},\"text\":{\"field\":\"gap\",\"format\":\"+$,.0f\",\"type\":\"quantitative\"},\"x\":{\"field\":\"label_x\",\"type\":\"quantitative\"}},\"mark\":{\"align\":\"center\",\"baseline\":\"bottom\",\"dy\":-10,\"fontSize\":12,\"fontWeight\":\"bold\",\"type\":\"text\"},\"transform\":[{\"as\":\"label_x\",\"calculate\":\"(datum.actual + datum.target) / 2\"}]}],\"resolve\":{\"scale\":{\"x\":\"shared\"}},\"width\":\"container\"}"
+              },
+              "widgetType": "custom-vega-viz",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "actual"
+                  },
+                  {
+                    "fieldName": "gap"
+                  },
+                  {
+                    "fieldName": "target"
+                  },
+                  {
+                    "fieldName": "region"
+                  },
+                  {
+                    "fieldName": "status"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
