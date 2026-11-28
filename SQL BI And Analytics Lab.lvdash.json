@@ -1,0 +1,570 @@
+{
+  "datasets": [
+    {
+      "name": "830b1aaa",
+      "displayName": "customers",
+      "config": {
+        "version": "1.1",
+        "source": "databricks_simulated_retail_customer_data.v01.customers",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "3abe6c25",
+      "displayName": "sales_orders",
+      "config": {
+        "version": "1.1",
+        "source": "databricks_simulated_retail_customer_data.v01.sales_orders",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "d7e41710",
+      "displayName": "Sales Goal",
+      "queryLines": [
+        "SELECT sum(total_price) AS Total_Sales, 3000000 AS Sales_Goal FROM databricks_simulated_retail_customer_data.v01.sales;"
+      ]
+    },
+    {
+      "name": "04774871",
+      "displayName": "Sales Over Three Months",
+      "queryLines": [
+        "SELECT customer_name, \r\n",
+        "       total_price AS Total_Sales, \r\n",
+        "       date_format(order_date, \"MM\") AS Month, \r\n",
+        "       product_category \r\n",
+        "FROM databricks_simulated_retail_customer_data.v01.sales \r\n",
+        "WHERE order_date >= to_date('2019-08-01')\r\n",
+        "AND order_date <=  to_date('2019-10-31');"
+      ]
+    },
+    {
+      "name": "bad54370",
+      "displayName": "sales",
+      "config": {
+        "version": "1.1",
+        "source": "databricks_simulated_retail_customer_data.v01.sales",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "f8c89197",
+      "displayName": "Sales by Loyalty Segment",
+      "queryLines": [
+        "SELECT\r\n",
+        "      product_category,\r\n",
+        "      loyalty_segment,\r\n",
+        "      total_price\r\n",
+        "    FROM\r\n",
+        "      databricks_simulated_retail_customer_data.v01.sales\r\n",
+        "      JOIN databricks_simulated_retail_customer_data.v01.customers\r\n",
+        "      on sales.customer_id = customers.customer_id\r\n",
+        "      "
+      ]
+    },
+    {
+      "name": "308c1a80",
+      "displayName": "Sales and Orders by Day",
+      "queryLines": [
+        "WITH sales_data AS (\r\n",
+        "  SELECT\r\n",
+        "    date_format(order_date, \"dd\") AS day,\r\n",
+        "    SUM(total_price) AS total_sales\r\n",
+        "  FROM databricks_simulated_retail_customer_data.v01.sales\r\n",
+        "  GROUP BY day\r\n",
+        "),\r\n",
+        "orders_data AS (\r\n",
+        "  SELECT\r\n",
+        "    CASE \r\n",
+        "      WHEN try_cast(sales_orders.order_datetime AS BIGINT) IS NOT NULL \r\n",
+        "      THEN DAY(FROM_UNIXTIME(sales_orders.order_datetime))\r\n",
+        "      ELSE NULL \r\n",
+        "    END as day,\r\n",
+        "    COUNT(order_number) AS total_orders\r\n",
+        "  FROM databricks_simulated_retail_customer_data.v01.sales_orders\r\n",
+        "  GROUP BY day\r\n",
+        ")\r\n",
+        "SELECT\r\n",
+        "  cast(s.day as INT),\r\n",
+        "  s.total_sales,\r\n",
+        "  o.total_orders\r\n",
+        "FROM sales_data s\r\n",
+        "JOIN orders_data o ON s.day = o.day\r\n",
+        "ORDER BY s.day;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "4b7566da",
+      "displayName": "Sales Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "2f0899a0",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d7e41710",
+                  "fields": [
+                    {
+                      "name": "sum(Sales_Goal)",
+                      "expression": "SUM(`Sales_Goal`)"
+                    },
+                    {
+                      "name": "sum(Total_Sales)",
+                      "expression": "SUM(`Total_Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(Total_Sales)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operator": "<="
+                        },
+                        "fontColor": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        }
+                      },
+                      {
+                        "condition": {
+                          "operator": ">="
+                        },
+                        "color": "#00A972"
+                      }
+                    ]
+                  }
+                },
+                "target": {
+                  "fieldName": "sum(Sales_Goal)",
+                  "change": {
+                    "type": "numeric",
+                    "style": {
+                      "rules": [
+                        {
+                          "condition": {
+                            "operator": "<="
+                          },
+                          "backgroundColor": {
+                            "themeColorType": "visualizationColors",
+                            "position": 4
+                          },
+                          "foregroundColor": {
+                            "themeColorType": "widgetBackgroundColor"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operator": ">="
+                          },
+                          "foregroundColor": {
+                            "themeColorType": "widgetBackgroundColor"
+                          },
+                          "backgroundColor": {
+                            "themeColorType": "visualizationColors",
+                            "position": 3
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "0497c979",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04774871",
+                  "fields": [
+                    {
+                      "name": "Month",
+                      "expression": "`Month`"
+                    },
+                    {
+                      "name": "sum(Total_Sales)",
+                      "expression": "SUM(`Total_Sales`)"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "combo",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "sum(Total_Sales)",
+                        "displayName": "Total Sales"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "USD",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "count(*)",
+                        "displayName": "Number of Sales"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "c5e0c02d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04774871",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "avg(Total_Sales)",
+                      "expression": "AVG(`Total_Sales`)"
+                    },
+                    {
+                      "name": "min(Total_Sales)",
+                      "expression": "MIN(`Total_Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Average Sales by Category",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "product_category",
+                  "displayName": "Product",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "avg(Total_Sales)",
+                        "displayName": "Average Total Sales"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "min(Total_Sales)",
+                        "displayName": "Minimum Total Sales"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fcb6a02c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "bad54370",
+                  "fields": [
+                    {
+                      "name": "daily(order_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `order_date`)"
+                    },
+                    {
+                      "name": "sum(total_price)",
+                      "expression": "SUM(`total_price`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(order_date)",
+                  "displayName": "Order Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_price)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Total $ Sold",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "6d73ee80",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Retail Organization"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "product",
+            "queries": [
+              {
+                "name": "dashboards/01f199ae91e71a0b8c54ccb8baf09d9d/datasets/01f199b8aa701b599e33347d3cf35dca_product_category",
+                "query": {
+                  "datasetName": "bad54370",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "product_category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f199ae91e71a0b8c54ccb8baf09d9d/datasets/01f199b512a014b398ca296999f2124b_product_category",
+                "query": {
+                  "datasetName": "04774871",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "product_category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Product"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "product_category",
+                    "queryName": "dashboards/01f199ae91e71a0b8c54ccb8baf09d9d/datasets/01f199b8aa701b599e33347d3cf35dca_product_category"
+                  },
+                  {
+                    "fieldName": "product_category",
+                    "queryName": "dashboards/01f199ae91e71a0b8c54ccb8baf09d9d/datasets/01f199b512a014b398ca296999f2124b_product_category"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
