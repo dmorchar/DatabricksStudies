@@ -1,0 +1,527 @@
+{
+  "datasets": [
+    {
+      "name": "9cb4487e",
+      "displayName": "ca_orders",
+      "config": {
+        "version": "1.1",
+        "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_orders",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "4a8d91cf",
+      "displayName": "ca_products",
+      "config": {
+        "version": "1.1",
+        "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_products",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "5f95e7ca",
+      "displayName": "ca_customers",
+      "config": {
+        "version": "1.1",
+        "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_customers",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "84496f63",
+      "displayName": "ca_sales_targets",
+      "config": {
+        "version": "1.1",
+        "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_sales_targets",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "e1c77aba",
+      "displayName": "ca_opportunities",
+      "config": {
+        "version": "1.1",
+        "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_opportunities",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "72ba4225",
+      "displayName": "Opportunities",
+      "queryLines": [
+        "SELECT * FROM learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_opportunities"
+      ],
+      "columns": [
+        {
+          "displayName": "deal_size",
+          "description": "Buckets the deal opportunities to Small, Medium, and Large",
+          "expression": "CASE\r\n  WHEN amount < 500  THEN 'Small'\r\n  WHEN amount < 5000 THEN 'Medium'\r\n  ELSE 'Large'\r\nEND"
+        }
+      ]
+    },
+    {
+      "name": "ffa63ffc",
+      "displayName": "FullOrdersData",
+      "queryLines": [
+        "SELECT\r\n",
+        "  c.customername,\r\n",
+        "  c.province,\r\n",
+        "  o.orderdate,\r\n",
+        "  YEAR(o.orderdate) AS year,\r\n",
+        "  p.productname,\r\n",
+        "  o.orderamt,\r\n",
+        "  o.quantity,\r\n",
+        "  o.salesrep\r\n",
+        "FROM learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_orders AS o\r\n",
+        "  INNER JOIN learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_customers AS c\r\n",
+        "  ON o.customerid = c.customerid\r\n",
+        "  INNER JOIN learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_products AS p\r\n",
+        "  ON o.productid = p.productid;"
+      ]
+    },
+    {
+      "name": "509cd95a",
+      "displayName": "SalesTargets",
+      "queryLines": [
+        "SELECT\r\n",
+        "  t.target_set_date,\r\n",
+        "  t.target_year,\r\n",
+        "  t.sales_target,\r\n",
+        "  ROUND(SUM(o.orderamt), 2)                                       AS actual_sales,\r\n",
+        "  ROUND(SUM(o.orderamt) - t.sales_target, 2)                      AS variance,\r\n",
+        "  ROUND((SUM(o.orderamt) - t.sales_target) / t.sales_target * 100, 2) AS variance_pct,\r\n",
+        "  CASE\r\n",
+        " WHEN SUM(o.orderamt) >= t.sales_target THEN 'HIT'\r\n",
+        " ELSE 'MISS'\r\n",
+        "  END                                                             AS status,\r\n",
+        "  t.notes\r\n",
+        "FROM learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_sales_targets AS t\r\n",
+        "  INNER JOIN learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_orders AS o\r\n",
+        "  ON YEAR(o.orderdate) = t.target_year\r\n",
+        "GROUP BY t.target_set_date, t.target_year, t.sales_target, t.notes\r\n",
+        "ORDER BY t.target_year DESC;"
+      ]
+    },
+    {
+      "name": "opportunity_products",
+      "displayName": "Opportunities with Products",
+      "config": {
+        "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_opportunities",
+        "measures": [
+          {
+            "name": "total_amount",
+            "expr": "SUM(source.amount)",
+            "displayName": "Total Amount"
+          }
+        ],
+        "version": "1.1",
+        "dimensions": [
+          {
+            "name": "province",
+            "expr": "source.province"
+          },
+          {
+            "name": "productname",
+            "expr": "products.productname"
+          }
+        ],
+        "joins": [
+          {
+            "name": "products",
+            "source": "learn_ai_bi_analysts_dmorchar.aibi_dashboards.ca_products",
+            "on": "source.productid = products.productid",
+            "cardinality": "many_to_one"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "e686e432",
+      "displayName": "Opportunities",
+      "layout": [
+        {
+          "widget": {
+            "name": "bb23b90e",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## <span style=\"text-align:center;display:block;\">Breakdown by Province</span>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "2850e411",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "opportunity_products",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "productname",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "name": "measure(total_amount)",
+                      "expression": "MEASURE(`total_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "Sales Floor: Province to Product",
+                  "fields": []
+                }
+              },
+              "version": 1,
+              "widgetType": "sankey",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_amount)"
+                },
+                "stages": [
+                  {
+                    "fieldName": "province"
+                  },
+                  {
+                    "fieldName": "productname"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "23bfa480",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e1c77aba",
+                  "fields": [
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    },
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "Province Contribution to Total Revenue",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(amount)",
+                  "displayName": "Order Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "province",
+                  "displayName": "Province",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "phase",
+                  "displayName": "Phase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "358f2e99",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ffa63ffc",
+                  "fields": [
+                    {
+                      "name": "productname",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "productname"
+                        ]
+                      },
+                      {
+                        "fieldNames": [
+                          "province"
+                        ]
+                      }
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`province`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Order Amount by Product and Province"
+              },
+              "version": 4,
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": {
+                  "fields": [
+                    {
+                      "fieldName": "productname",
+                      "displayName": "Product",
+                      "scale": {
+                        "type": "categorical"
+                      }
+                    }
+                  ]
+                },
+                "columns": {
+                  "fields": [
+                    {
+                      "fieldName": "province",
+                      "displayName": "Province",
+                      "scale": {
+                        "type": "categorical"
+                      }
+                    }
+                  ]
+                },
+                "cells": {
+                  "displayAs": "rows",
+                  "fields": [
+                    {
+                      "fieldName": "sum(orderamt)",
+                      "cellType": "text",
+                      "format": {
+                        "abbreviation": "compact",
+                        "currencyCode": "CAD",
+                        "decimalPlaces": {
+                          "places": 1,
+                          "type": "max"
+                        },
+                        "type": "number-currency"
+                      },
+                      "displayName": "Order Amount",
+                      "style": {
+                        "applyTo": "background",
+                        "colorScale": {
+                          "scale": {
+                            "colorRamp": {
+                              "mode": "scheme",
+                              "scheme": "greens"
+                            },
+                            "type": "quantitative"
+                          }
+                        },
+                        "type": "color-scale"
+                      }
+                    }
+                  ]
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "93ebd50a",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "https://databricks-instance.cloud.databricks.com"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 8,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
